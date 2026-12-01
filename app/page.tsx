@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 
 interface Tweet {
   id: number;
@@ -28,7 +29,9 @@ export default function Home() {
         {tweets.map((tweet) => (
             <div key={tweet.id}>
               <p>
-                <strong>{tweet.user}</strong>: {tweet.content}
+                <Link href={`/tweet/${tweet.id}`}>
+                  <strong>{tweet.user}</strong>: {tweet.content}
+                </Link>
               </p>
               <small>{tweet.timestamp}</small>
             </div>
