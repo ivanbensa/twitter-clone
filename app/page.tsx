@@ -1,3 +1,4 @@
+import Link from "next/link";
 import TweetCard from "@/components/TweetCard";
 import type { TweetsResponse } from "@/types/tweet";
 
@@ -13,7 +14,9 @@ export default async function HomePage() {
         <main>
             <h1>📝 Latest Tweets</h1>
             {tweets.posts.map((tweet) => (
-                <TweetCard key={tweet.id} tweet={tweet} />
+                <Link key={tweet.id} href={`/tweet/${tweet.id}`}>
+                    <TweetCard tweet={tweet} />
+                </Link>
             ))}
         </main>
     );
