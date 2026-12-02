@@ -1,7 +1,6 @@
 import Link from "next/link";
 import TweetCard from "@/components/TweetCard";
 import type { TweetsResponse } from "@/types/tweet";
-import NoteForm from "@/components/NoteForm";
 import MyTweets from "@/components/MyTweets";
 
 async function getTweets(): Promise<TweetsResponse> {
@@ -16,7 +15,6 @@ export default async function HomePage() {
         <main>
             <h1>📝 Latest Tweets</h1>
             <MyTweets />
-            <NoteForm />
             {tweets.posts.map((tweet) => (
                 <Link key={tweet.id} href={`/tweet/${tweet.id}`}>
                     <TweetCard tweet={tweet} />
