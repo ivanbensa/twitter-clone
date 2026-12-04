@@ -1,40 +1,43 @@
-import { NextResponse, type NextRequest } from "next/server";
-import fs from "node:fs/promises";
+// app/api/tweets/route.ts
 
-interface LocalTweet {
-    id: number;
-    content: string;
-}
+import { makeSureDbIsReady } from "@/lib/db";
+import { Tweet } from "@/models/Tweet";
 
+// GET /api/tweets → return all tweets, newest first
 export async function GET() {
-    const data = await fs.readFile("./tweets.json", {
-        encoding: "utf8",
-    });
+    await makeSureDbIsReady();
 
-    const tweets: LocalTweet[] = JSON.parse(data);
-
-    return NextResponse.json(tweets);
+    try {
+        const tweets = await Tweet.find({}).sort({ createdAt: -1 });
+        return Response.json(tweets);
+    } catch (error) {
+        return Response.json(
+            { error: "Error fetching tweets" },
+            { status: 500 }
+        );
+    }
 }
 
-export async function POST(request: NextRequest) {
-    const body: { content: string } = await request.json();
+// POST /api/tweets → create a new tweet
+export async function POST(request: Request) {
+    await makeSureDbIsReady();
 
-    const data = await fs.readFile("./tweets.json", {
-        encoding: "utf8",
-    });
+    const body: { content?: string; author?: string } =
+        await request.json();
 
-    const tweets: LocalTweet[] = JSON.parse(data);
+    try {
+        // We pick the fields ourselves, so nobody can sneak in e.g. upvotes: 9999
+        const tweet = await Tweet.create({
+            content: body.content,
+            author: body.author,
+        });
 
-    const newTweet: LocalTweet = {
-        id: Date.now(),
-        content: body.content,
-    };
+        return Response.json(tweet, { status: 201 });
+    } catch (error) {
+        // e.g. content missing or too long → Mongoose validation error
+        const message =
+            error instanceof Error ? error.message : "Error creating tweet";
 
-    tweets.push(newTweet);
-
-    await fs.writeFile("./tweets.json", JSON.stringify(tweets, null, 2), {
-        encoding: "utf8",
-    });
-
-    return NextResponse.json(newTweet, { status: 201 });
+        return Response.json({ error: message }, { status: 400 });
+    }
 }
