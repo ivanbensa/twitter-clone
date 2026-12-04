@@ -3,8 +3,11 @@
 import { useEffect, useState } from "react";
 
 interface LocalTweet {
-    id: number;
+    _id: string;
     content: string;
+    author: string;
+    upvotes: number;
+    downvotes: number;
 }
 
 export default function MyTweets() {
@@ -35,7 +38,7 @@ export default function MyTweets() {
         if (res.ok) {
             const newTweet: LocalTweet = await res.json();
 
-            setTweets((prev) => [...prev, newTweet]);
+            setTweets((prev) => [newTweet, ...prev]);
             setText("");
         }
     }
@@ -54,8 +57,12 @@ export default function MyTweets() {
             <button onClick={createTweet}>Tweet</button>
 
             {tweets.map((tweet) => (
-                <div key={tweet.id}>
+                <div key={tweet._id}>
                     <p>{tweet.content}</p>
+
+                    <p>
+                        {tweet.upvotes} upvotes, {tweet.downvotes} downvotes
+                    </p>
                 </div>
             ))}
         </div>
