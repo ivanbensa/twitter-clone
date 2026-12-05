@@ -1,43 +1,39 @@
 // app/api/tweets/route.ts
 
+import { getAuthUser } from "@/lib/auth";
 import { makeSureDbIsReady } from "@/lib/db";
 import { Tweet } from "@/models/Tweet";
 
-// GET /api/tweets → return all tweets, newest first
+// GET /api/tweets  →  public, exactly as in Milestone 3
 export async function GET() {
     await makeSureDbIsReady();
-
     try {
         const tweets = await Tweet.find({}).sort({ createdAt: -1 });
         return Response.json(tweets);
     } catch (error) {
-        return Response.json(
-            { error: "Error fetching tweets" },
-            { status: 500 }
-        );
+        return Response.json({ error: "Error fetching tweets" }, { status: 500 });
     }
 }
 
-// POST /api/tweets → create a new tweet
+// POST /api/tweets  →  now requires a login
 export async function POST(request: Request) {
+    const authUser = await getAuthUser();
+    if (!authUser) {
+        return Response.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     await makeSureDbIsReady();
-
-    const body: { content?: string; author?: string } =
-        await request.json();
-
+    const body: { content?: string } = await request.json();
     try {
-        // We pick the fields ourselves, so nobody can sneak in e.g. upvotes: 9999
         const tweet = await Tweet.create({
             content: body.content,
-            author: body.author,
+            // The author comes from the verified token, NOT from the request body.
+            author: authUser.username,
         });
-
         return Response.json(tweet, { status: 201 });
     } catch (error) {
-        // e.g. content missing or too long → Mongoose validation error
         const message =
             error instanceof Error ? error.message : "Error creating tweet";
-
         return Response.json({ error: message }, { status: 400 });
     }
 }

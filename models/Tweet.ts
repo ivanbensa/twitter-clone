@@ -2,12 +2,12 @@
 
 import { Schema, model, models, Model } from "mongoose";
 
-// describes what a tweet looks like in TypeScript
 export interface ITweet {
     content: string;
     author: string;
     upvotes: number;
     downvotes: number;
+    likedBy: string[]; // NEW
     createdAt: Date;
     updatedAt: Date;
 }
@@ -31,11 +31,14 @@ const TweetSchema = new Schema<ITweet>(
             type: Number,
             default: 0,
         },
+        // NEW: the usernames of everyone who liked this tweet
+        likedBy: {
+            type: [String],
+            default: [],
+        },
     },
-    // adds createdAt and updatedAt fields automatically
     { timestamps: true }
 );
 
-// We have to define it this way because of hot reloading
 export const Tweet: Model<ITweet> =
     (models.Tweet as Model<ITweet>) ?? model<ITweet>("Tweet", TweetSchema);
