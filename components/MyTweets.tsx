@@ -1,23 +1,21 @@
 "use client";
 
 import { type FormEvent, useEffect, useState } from "react";
-
-interface LocalTweet {
-    _id: string;
-    content: string;
-    author: string;
-    upvotes: number;
-    downvotes: number;
-}
+import { useRouter } from "next/navigation";
+import TweetCard from "@/components/TweetCard";
+import type { Tweet } from "@/types/tweet";
 
 export default function MyTweets() {
+    const router = useRouter();
+
     const [text, setText] = useState<string>("");
-    const [tweets, setTweets] = useState<LocalTweet[]>([]);
+    const [tweets, setTweets] = useState<Tweet[]>([]);
 
     useEffect(() => {
         async function fetchTweets() {
             const res = await fetch("/api/tweets");
-            const data: LocalTweet[] = await res.json();
+            const data: Tweet[] = await res.json();
+
             setTweets(data);
         }
 
@@ -37,36 +35,21 @@ export default function MyTweets() {
             body: JSON.stringify({ content: text }),
         });
 
+        if (res.status === 401) {
+            router.push("/login");
+            return;
+        }
+
         if (!res.ok) {
             const err: { error: string } = await res.json();
             alert(err.error);
             return;
         }
 
-        const newTweet: LocalTweet = await res.json();
+        const newTweet: Tweet = await res.json();
 
         setTweets((prev) => [newTweet, ...prev]);
         setText("");
-    }
-
-    async function handleVote(id: string, type: "up" | "down") {
-        const res = await fetch(`/api/tweets/${id}`, {
-            method: "PATCH",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({ type }),
-        });
-
-        if (!res.ok) return;
-
-        const updatedTweet: LocalTweet = await res.json();
-
-        setTweets((prev) =>
-            prev.map((t) =>
-                t._id === updatedTweet._id ? updatedTweet : t
-            )
-        );
     }
 
     return (
@@ -84,19 +67,11 @@ export default function MyTweets() {
                 <button type="submit">Tweet</button>
             </form>
 
-            {tweets.map((tweet) => (
-                <div key={tweet._id}>
-                    <p>{tweet.content}</p>
-
-                    <button onClick={() => handleVote(tweet._id, "up")}>
-                        👍 {tweet.upvotes}
-                    </button>
-
-                    <button onClick={() => handleVote(tweet._id, "down")}>
-                        👎 {tweet.downvotes}
-                    </button>
-                </div>
-            ))}
+            <ul>
+                {tweets.map((tweet) => (
+                    <TweetCard key={tweet._id} tweet={tweet} />
+                ))}
+            </ul>
         </div>
     );
 }
