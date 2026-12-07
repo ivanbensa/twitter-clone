@@ -10,6 +10,7 @@ import {
     type AuthPayload,
 } from "@/lib/jwt";
 
+//  Setting the authentication cookie
 export async function setAuthCookie(token: string) {
     const cookieStore = await cookies();
 
@@ -22,6 +23,7 @@ export async function setAuthCookie(token: string) {
     });
 }
 
+//  Clearing the authentication cookie
 export async function clearAuthCookie() {
     const cookieStore = await cookies();
 
@@ -30,6 +32,8 @@ export async function clearAuthCookie() {
 
 // The one function every protected route handler calls:
 // returns { id, username } for a valid login, otherwise null.
+
+//  Getting the authenticated user
 export async function getAuthUser(): Promise<AuthPayload | null> {
     const cookieStore = await cookies();
     const token = cookieStore.get(COOKIE_NAME)?.value;
