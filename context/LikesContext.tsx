@@ -16,13 +16,19 @@ type LikesContextValue = {
     toggleLike: (tweetId: string) => Promise<void>;
 };
 
+
+//  Creating the likes context
 const LikesContext = createContext<LikesContextValue | null>(null);
 
 export function LikesProvider({ children }: { children: ReactNode }) {
+
+    //  Accessing authentication and managing state
     const { user } = useAuth();
     const [likedIds, setLikedIds] = useState<string[]>([]);
 
     // Load this user's likes from the server whenever the user changes
+
+    //  Loading user likes
     useEffect(() => {
         if (!user) return;
 
@@ -38,8 +44,11 @@ export function LikesProvider({ children }: { children: ReactNode }) {
     }, [user]);
 
     // Logged out? Then nothing is liked, whatever is left in state.
+
+    //  Handling the logged-out state
     const likedTweetIds = user ? likedIds : [];
 
+    //  Updating the local like state
     function setLiked(tweetId: string, liked: boolean) {
         setLikedIds((previous) => {
             const without = previous.filter((id) => id !== tweetId);
@@ -47,6 +56,7 @@ export function LikesProvider({ children }: { children: ReactNode }) {
         });
     }
 
+    //  Handling optimistic updates
     async function toggleLike(tweetId: string) {
         const wasLiked = likedTweetIds.includes(tweetId);
 
@@ -74,6 +84,7 @@ export function LikesProvider({ children }: { children: ReactNode }) {
     );
 }
 
+//  Creating a custom likes hook
 export function useLikes(): LikesContextValue {
     const context = useContext(LikesContext);
 
