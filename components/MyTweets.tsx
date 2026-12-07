@@ -17,7 +17,6 @@ export default function MyTweets() {
     //  Fetching tweets on component mount
     useEffect(() => {
 
-        //  Handling form submission
         async function fetchTweets() {
             const res = await fetch("/api/tweets");
             const data: Tweet[] = await res.json();
@@ -28,6 +27,7 @@ export default function MyTweets() {
         fetchTweets();
     }, []);
 
+    //  Handling form submission
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
@@ -62,6 +62,27 @@ export default function MyTweets() {
         setText("");
     }
 
+    //  Deleting a tweet
+    async function handleDelete(tweetId: string) {
+        if (!confirm("Are you sure you want to delete this tweet?")) return;
+
+        try {
+            const res = await fetch(`/api/tweets/${tweetId}`, {
+                method: "DELETE",
+            });
+
+            if (res.ok) {
+                setTweets((prev) =>
+                    prev.filter((tweet) => tweet._id !== tweetId)
+                );
+            } else {
+                alert("Could not delete tweet");
+            }
+        } catch {
+            alert("Could not delete tweet");
+        }
+    }
+
     return (
         <div className="space-y-6">
             <h2 className="text-xl font-semibold text-slate-800">
@@ -92,7 +113,11 @@ export default function MyTweets() {
             {/* Rendering the tweet list */}
             <ul className="space-y-4">
                 {tweets.map((tweet) => (
-                    <TweetCard key={tweet._id} tweet={tweet} />
+                    <TweetCard
+                        key={tweet._id}
+                        tweet={tweet}
+                        onDelete={handleDelete}
+                    />
                 ))}
             </ul>
         </div>

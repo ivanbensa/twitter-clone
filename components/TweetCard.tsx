@@ -1,14 +1,15 @@
 // components/TweetCard.tsx
 
-"use client";
-
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useLikes } from "@/context/LikesContext";
 import type { Tweet } from "@/types/tweet";
 
 //  Receiving tweet props
-export default function TweetCard({ tweet }: { tweet: Tweet }) {
+export default function TweetCard({tweet, onDelete,}: {
+    tweet: Tweet;
+    onDelete: (tweetId: string) => Promise<void>; })
+{
 
     //  Accessing context and navigation
     const { user } = useAuth();
@@ -60,6 +61,17 @@ export default function TweetCard({ tweet }: { tweet: Tweet }) {
             >
                 {liked ? "❤️" : "♡"} {likeCount}
             </button>
+
+            {/* Delete button visible only to the tweet owner */}
+            {user?.username === tweet.author && (
+                <button
+                    type="button"
+                    onClick={() => onDelete(tweet._id)}
+                    className="ml-3 cursor-pointer rounded-lg px-3 py-2 text-sm text-red-500 transition hover:bg-red-50"
+                >
+                    🗑️ Delete
+                </button>
+            )}
         </li>
     );
 }
