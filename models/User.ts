@@ -20,6 +20,7 @@ const UserSchema = new Schema<IUser>(
             maxlength: [20, "Username cannot be more than 20 characters"],
         },
         // We never store the password itself, only its bcrypt hash
+        //  Storing the password hash
         passwordHash: {
             type: String,
             required: true,
@@ -28,5 +29,6 @@ const UserSchema = new Schema<IUser>(
     { timestamps: true }
 );
 
+//  Creating or reusing the user model
 export const User: Model<IUser> =
     (models.User as Model<IUser>) ?? model<IUser>("User", UserSchema);

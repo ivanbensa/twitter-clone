@@ -7,7 +7,7 @@ export interface ITweet {
     author: string;
     upvotes: number;
     downvotes: number;
-    likedBy: string[]; // NEW
+    likedBy: string[];
     createdAt: Date;
     updatedAt: Date;
 }
@@ -40,5 +40,6 @@ const TweetSchema = new Schema<ITweet>(
     { timestamps: true }
 );
 
+//  Creating or reusing the tweet model
 export const Tweet: Model<ITweet> =
     (models.Tweet as Model<ITweet>) ?? model<ITweet>("Tweet", TweetSchema);
