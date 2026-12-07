@@ -7,7 +7,11 @@ import { AuthProvider } from "@/context/AuthContext";
 import { LikesProvider } from "@/context/LikesContext";
 
 // LikesProvider uses useAuth(), so it has to sit INSIDE AuthProvider
+
+//  Defining the providers component
 export default function Providers({ children }: { children: ReactNode }) {
+
+    //  Nesting context providers
     return (
         <AuthProvider>
             <LikesProvider>{children}</LikesProvider>
