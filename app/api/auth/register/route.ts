@@ -6,6 +6,8 @@ import { User } from "@/models/User";
 
 export async function POST(request: Request) {
     // "unknown" = we don't trust what the client sent, we check it first
+
+    //  Receiving user credentials
     const { username, password }: {
         username?: unknown;
         password?: unknown;
@@ -13,6 +15,8 @@ export async function POST(request: Request) {
 
     // The typeof checks also protect against NoSQL injection: without them a client
     // could send { "username": { "$ne": null } } and smuggle in a query operator.
+
+    //  Input validation
     if (
         typeof username !== "string" ||
         typeof password !== "string" ||
@@ -24,20 +28,26 @@ export async function POST(request: Request) {
         );
     }
 
+    //  Database connection
     await makeSureDbIsReady();
 
     try {
+        //  Password hashing
         const passwordHash = await bcrypt.hash(password, 10);
+        //  Creating a new user
         const user = await User.create({ username, passwordHash });
 
         // Log the new user in right away
+        //  Creating a JWT token
         const token = signToken({
             id: user._id.toString(),
             username: user.username
         });
 
+        //  Setting the authentication cookie
         await setAuthCookie(token);
 
+        //  Successful registration
         return Response.json(
             { user: { username: user.username } },
             { status: 201 }
