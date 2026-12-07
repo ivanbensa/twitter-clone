@@ -1,14 +1,18 @@
 // components/Header.tsx
 
+//  Client Component
 "use client";
 
 import Link from "next/link";
 import { useAuth } from "@/context/AuthContext";
 
 export default function Header() {
+
+    //  Accessing authentication state
     const { user, loading, logout } = useAuth();
 
     return (
+        // Rendering the header
         <header>
             <Link href="/">Twitter Clone</Link>
             <nav>
