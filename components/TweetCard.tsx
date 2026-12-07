@@ -40,10 +40,24 @@ export default function TweetCard({ tweet }: { tweet: Tweet }) {
     }
 
     return (
-        <li>
-            <p>{tweet.content}</p>
-            <small>@{tweet.author}</small>
-            <button onClick={handleLike}>
+        <li className="space-y-4 rounded-2xl border border-blue-100 bg-white p-5 shadow-sm transition hover:shadow-md">
+
+            <p className="break-words whitespace-pre-wrap text-base leading-relaxed text-slate-800">
+                {tweet.content}
+            </p>
+
+            <small className="block text-sm font-semibold text-blue-600">
+                @{tweet.author}
+            </small>
+
+            <button
+                onClick={handleLike}
+                className={`cursor-pointer rounded-lg px-3 py-2 text-sm font-medium transition ${
+                    liked
+                        ? "bg-red-50 text-red-500 hover:bg-red-100"
+                        : "bg-slate-50 text-slate-500 hover:bg-red-50 hover:text-red-500"
+                }`}
+            >
                 {liked ? "❤️" : "♡"} {likeCount}
             </button>
         </li>

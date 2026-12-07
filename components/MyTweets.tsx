@@ -63,23 +63,34 @@ export default function MyTweets() {
     }
 
     return (
-        <div>
-            <h2>My Tweets</h2>
+        <div className="space-y-6">
+            <h2 className="text-xl font-semibold text-slate-800">
+                My Tweets
+            </h2>
 
             {/* Rendering the tweet form */}
-            <form onSubmit={handleSubmit}>
+            <form
+                onSubmit={handleSubmit}
+                className="flex flex-col gap-4 rounded-2xl border border-blue-100 bg-white p-5 shadow-sm"
+            >
                 <input
                     type="text"
                     value={text}
                     onChange={(e) => setText(e.target.value)}
                     placeholder="What's happening?"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-4 text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
                 />
 
-                <button type="submit">Tweet</button>
+                <button
+                    type="submit"
+                    className="cursor-pointer self-end rounded-xl bg-blue-600 px-6 py-3 font-semibold text-white transition hover:bg-blue-700"
+                >
+                    Tweet
+                </button>
             </form>
 
             {/* Rendering the tweet list */}
-            <ul>
+            <ul className="space-y-4">
                 {tweets.map((tweet) => (
                     <TweetCard key={tweet._id} tweet={tweet} />
                 ))}

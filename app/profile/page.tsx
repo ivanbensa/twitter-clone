@@ -22,14 +22,17 @@ export default function ProfilePage() {
     }, [loading, user, router]);
 
     //  Handling the loading state
-    if (loading || !user) return <p>Loading…</p>;
+    if (loading || !user) return <p className="mt-12 text-center text-slate-500">Loading…</p>;
 
     //  Rendering the protected profile
     return (
-        <main>
-            <h1>@{user.username}</h1>
-            <p>Only logged-in users get to see this page.</p>
+        <main className="mx-auto mt-12 w-full max-w-2xl rounded-2xl border border-blue-100 bg-white p-8 text-center shadow-sm sm:mt-20 sm:p-12">
+            <h1 className="mb-4 text-3xl font-bold tracking-tight text-blue-600">
+                @{user.username}
+            </h1>
+            <p className="leading-relaxed text-slate-500">
+                Only logged-in users get to see this page.
+            </p>
         </main>
     );
 }
-

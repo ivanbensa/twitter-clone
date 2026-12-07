@@ -13,16 +13,39 @@ export default function Header() {
 
     return (
         // Rendering the header
-        <header>
-            <Link href="/">Twitter Clone</Link>
-            <nav>
+        <header className="sticky top-0 z-50 flex items-center justify-between gap-4 border-b border-blue-100 bg-white px-5 py-4 shadow-sm sm:px-10">
+
+            <Link
+                href="/"
+                className="text-2xl font-bold tracking-tight text-blue-600"
+            >
+                Let's Tweet
+            </Link>
+
+            <nav className="flex items-center gap-3 sm:gap-6">
                 {loading ? null : user ? (
                     <>
-                        <Link href="/profile">@{user.username}</Link>
-                        <button onClick={logout}>Log out</button>
+                        <Link
+                            href="/profile"
+                            className="font-medium text-slate-700 transition hover:text-blue-600"
+                        >
+                            @{user.username}
+                        </Link>
+
+                        <button
+                            onClick={logout}
+                            className="cursor-pointer rounded-lg border border-blue-200 px-4 py-2 text-sm font-medium text-blue-600 transition hover:bg-blue-50"
+                        >
+                            Log out
+                        </button>
                     </>
                 ) : (
-                    <Link href="/login">Log in</Link>
+                    <Link
+                        href="/login"
+                        className="rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+                    >
+                        Log in
+                    </Link>
                 )}
             </nav>
         </header>
