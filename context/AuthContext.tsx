@@ -21,13 +21,19 @@ type AuthContextValue = {
 };
 
 // null = "no provider above us". The useAuth hook below turns that into a clear error.
+
+//  Creating the authentication context
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+
+    //  Managing authentication state
     const [user, setUser] = useState<AuthUser | null>(null);
     const [loading, setLoading] = useState(true); // true until /api/auth/me answered
 
     // Ask the server who we are. The server is the source of truth, not localStorage.
+
+    //  Checking authentication on application load
     useEffect(() => {
         async function loadUser() {
             try {
@@ -45,6 +51,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }, []);
 
     // both routes answer with { user }
+
+    //  Handling login and registration
     async function authenticate(
         mode: "login" | "register",
         username: string,
@@ -65,6 +73,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(data.user);
     }
 
+    //  Defining login and registration functions
     const login = (username: string, password: string) =>
         authenticate("login", username, password);
 
@@ -76,6 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(null);
     }
 
+    //  Providing global authentication state
     return (
         <AuthContext.Provider value={{ user, loading, login, register, logout }}>
             {children}
@@ -85,6 +95,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 // A small hook so components don't have to import useContext + AuthContext.
 // Because it throws when there is no provider, the return type is never null.
+
+//  Creating a custom authentication hook
 export function useAuth(): AuthContextValue {
     const context = useContext(AuthContext);
 
